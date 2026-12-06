@@ -1,8 +1,11 @@
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useAppState } from "./hooks/useAppState";
 import { Dashboard } from "./pages/Dashboard";
-import { Settings } from "./pages/Settings";
+
+const Settings = lazy(() =>
+  import("./pages/Settings").then((module) => ({ default: module.Settings })),
+);
 
 type Page = "dashboard" | "settings";
 
@@ -63,7 +66,11 @@ export default function App() {
             onOpenSettings={() => setPage("settings")}
           />
         ) : (
-          <Settings snapshot={snapshot} updateConfig={updateConfig} />
+          <Suspense
+            fallback={<p className="py-20 text-center text-sm text-muted">Loading…</p>}
+          >
+            <Settings snapshot={snapshot} updateConfig={updateConfig} />
+          </Suspense>
         )}
       </main>
     </div>

@@ -62,7 +62,11 @@ pub fn is_newer(current: &str, latest: &str) -> bool {
 }
 
 fn parse_version(value: &str) -> Option<(u64, u64, u64)> {
-    let core = value.trim().trim_start_matches('v').split(['-', '+']).next()?;
+    let core = value
+    .trim()
+    .trim_start_matches('v')
+    .split(['-', '+'])
+    .next()?;
     let mut parts = core.split('.');
     let major = parts.next()?.parse().ok()?;
     let minor = parts.next().unwrap_or("0").parse().ok()?;
