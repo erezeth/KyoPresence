@@ -53,6 +53,8 @@ npm run tauri dev
 
 The app version lives in `package.json`; `tauri.conf.json` points at that file, so bumping the version only touches one place.
 
+An experimental, non-shipped Slint UI for performance measurement lives in `native-poc/`; it is not part of the app build.
+
 ## Build an installer
 
 ```powershell
