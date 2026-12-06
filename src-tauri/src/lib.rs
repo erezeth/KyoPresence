@@ -5,6 +5,7 @@ mod config;
 mod discord;
 mod media;
 mod tray;
+mod update;
 
 use app::AppState;
 use std::sync::atomic::AtomicBool;
@@ -66,6 +67,16 @@ fn set_up(handle: &tauri::AppHandle) -> tauri::Result<()> {
         tray_menu,
     ));
     handle.manage(state.clone());
+
+    // Update check on its own thread: the GitHub request blocks, so it must
+    // stay off the async runtime. One check at startup, then hourly.
+    let update_state = state.clone();
+    let _ = std::thread::Builder::new()
+        .name("update-check".into())
+        .spawn(move || loop {
+            update_state.check_update();
+            std::thread::sleep(std::time::Duration::from_secs(3600));
+        });
 
     discord::ipc::spawn(presence_rx, retry, status_tx);
     let status_state = state.clone();

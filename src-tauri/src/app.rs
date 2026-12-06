@@ -13,8 +13,16 @@ use tauri::menu::{Menu, MenuItemKind};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::mpsc::UnboundedSender;
 
+#[derive(Clone, PartialEq, Serialize)]
+pub struct UpdateInfo {
+    pub latest_version: String,
+    pub url: String,
+}
+
 #[derive(Clone, Serialize)]
 pub struct Snapshot {
+    pub version: String,
+    pub update: Option<UpdateInfo>,
     pub config: Config,
     pub track: Option<Track>,
     pub media: MediaState,
@@ -31,6 +39,7 @@ struct Inner {
     last_activity: Option<Activity>,
     last_pushed: Option<Track>,
     art_url: Option<String>,
+    update: Option<UpdateInfo>,
 }
 
 /// Single owner of app state. Everything the UI shows is derived from here;
@@ -71,6 +80,7 @@ impl AppState {
                 last_activity: None,
                 last_pushed: None,
                 art_url: None,
+                update: None,
             }),
             app,
             presence_tx,
@@ -90,6 +100,8 @@ impl AppState {
             }
         }
         Snapshot {
+            version: self.app.package_info().version.to_string(),
+            update: inner.update.clone(),
             config: inner.config.clone(),
             track,
             media: inner.media,
@@ -144,6 +156,31 @@ impl AppState {
     pub fn set_discord(self: &Arc<Self>, state: DiscordState) {
         self.inner.lock().unwrap().discord = state;
         self.push_state();
+    }
+
+    /// Ask GitHub for the latest release and repaint when the answer changes.
+    /// A failed lookup leaves the last known answer untouched.
+    pub fn check_update(self: &Arc<Self>) {
+        let Some(release) = crate::update::fetch_latest() else {
+            return;
+        };
+        let current = self.app.package_info().version.to_string();
+        let update = crate::update::is_newer(&current, &release.version).then(|| UpdateInfo {
+            latest_version: release.version,
+            url: release.url,
+        });
+        let changed = {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.update == update {
+                false
+            } else {
+                inner.update = update;
+                true
+            }
+        };
+        if changed {
+            self.push_state();
+        }
     }
 
     pub fn update_config(self: &Arc<Self>, mut config: Config) -> Result<Snapshot, String> {
@@ -387,6 +424,7 @@ mod tests {
             last_activity: None,
             last_pushed: None,
             art_url: None,
+            update: None,
         }
     }
 

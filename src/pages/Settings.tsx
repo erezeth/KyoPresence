@@ -142,8 +142,23 @@ export function Settings({ snapshot, updateConfig }: SettingsProps) {
         <dl className="space-y-2 py-2 text-xs text-zinc-400">
           <div className="flex justify-between gap-6">
             <dt>Version</dt>
-            <dd className="text-zinc-300">0.1.0</dd>
+            <dd className="text-zinc-300">{snapshot.version}</dd>
           </div>
+          {snapshot.update && (
+            <div className="flex justify-between gap-6">
+              <dt className="text-rose-300">Update available</dt>
+              <dd>
+                <a
+                  href={snapshot.update.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-rose-300 underline underline-offset-2 hover:text-rose-200"
+                >
+                  {snapshot.update.latest_version}
+                </a>
+              </dd>
+            </div>
+          )}
           <div className="flex justify-between gap-6">
             <dt>Discord application</dt>
             <dd className="text-zinc-300">{snapshot.discord === "not_configured" ? "ID not set" : "Configured"}</dd>

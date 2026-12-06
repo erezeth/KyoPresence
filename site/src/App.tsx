@@ -27,14 +27,14 @@ const DATA_BOUNDARIES = [
   {
     surface: "Track title, artist & album",
     origin: "Windows SMTC (AppleInc.AppleMusicWin)",
-    destination: "Local Discord pipe (\\\\.\\pipe\\discord-ipc-*)",
+    destination: "Local Discord pipe; iTunes Search API when artwork is on",
     persistence: "RAM only; never logged to disk",
   },
   {
-    surface: "Album cover bytes",
-    origin: "Windows SMTC stream in memory",
-    destination: "Local Kyo Presence window only",
-    persistence: "Never uploaded; Discord gets static app icon",
+    surface: "Album artwork lookup",
+    origin: "Track title, artist & album",
+    destination: "Apple iTunes Search API (country=ID, then US)",
+    persistence: "Public artwork URL cached in RAM; no image upload",
   },
   {
     surface: "Playback timestamps",
@@ -51,15 +51,15 @@ const DATA_BOUNDARIES = [
   {
     surface: "Telemetry & analytics",
     origin: "None",
-    destination: "0 outbound HTTP / WebSocket requests",
-    persistence: "No network permissions used",
+    destination: "No telemetry; optional artwork lookup only",
+    persistence: "No accounts, analytics, or history files",
   },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "Why does Discord display a static app icon instead of dynamic album artwork?",
-    a: "Discord Rich Presence requires a publicly reachable HTTPS URL to render dynamic artwork. Windows SMTC only provides raw image bytes in local memory, so showing cover art on Discord would require uploading every song you play to an external image host or querying a third-party catalog API. Kyo Presence keeps your listening habits strictly offline: your dashboard displays the cover locally, while Discord receives a clean static icon.",
+    q: "How does Discord show real album artwork without uploading my music?",
+    a: "Discord renders artwork from a public HTTPS URL, not from the raw image bytes Windows SMTC provides. When album artwork is on, Kyo Presence searches Apple's public iTunes Search API with the track title, artist, and album, then sends Discord the matched public artwork URL. Nothing is uploaded and no image is hosted: the lookup is the app's only network call. Turn album artwork off and the app stays fully local, with the app icon as the fallback.",
   },
   {
     q: "Does Kyo Presence work with classic iTunes for Windows or Apple Music in a browser?",
@@ -67,7 +67,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How can I make the Discord header say "Listening to Apple Music" instead of "Listening to Kyo Presence"?',
-    a: 'For Listening activities with status_display_type set to 0, Discord always prints the application name registered in the Discord Developer Portal. Create your own application at discord.com/developers/applications named "Apple Music", upload a 512x512 asset keyed "apple_music", paste your Client ID into src-tauri/src/discord/mod.rs, rebuild, and restart Discord to clear its cached app name.',
+    a: 'For Listening activities with status_display_type set to 0, Discord always prints the application name registered in the Discord Developer Portal. Create your own application at discord.com/developers/applications named "Apple Music", upload its application icon, then replace DISCORD_CLIENT_ID (and APP_ICON_URL for the fallback icon) in src-tauri/src/discord/, rebuild, and restart Discord to clear its cached app name.',
   },
   {
     q: "Why is the playback progress bar hidden during Apple Music live radio stations?",
@@ -289,13 +289,14 @@ export default function App() {
                 <SignalMotif className="mb-5 h-6 w-32 text-[var(--ink-primary)]" />
 
                 <h1 id="hero-heading" className="display-hero text-[var(--ink-primary)]">
-                  Your Apple Music session, live on Discord. Nothing leaves your PC.
+                  Your Apple Music session, live on Discord. Your listening history stays local.
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
                   Kyo Presence subscribes to native Windows media events from the Microsoft Store
                   Apple Music app and pushes Rich Presence over a local named pipe. Zero background
-                  polling, zero listening history files, and zero uploaded cover art.
+                  polling, zero listening history files. Artwork is the only optional network call: a
+                  public iTunes lookup, never an upload.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -343,7 +344,7 @@ export default function App() {
                 <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#0b0e14] p-2 sm:p-3">
                   <img
                     src="./hero-bridge.svg"
-                    alt="Diagram showing Apple Music Windows SMTC events processed in memory by Kyo Presence and sent to Discord Rich Presence over a local named pipe with zero outbound network bytes."
+                    alt="Diagram showing Apple Music Windows SMTC events processed in memory by Kyo Presence and sent to Discord Rich Presence over a local named pipe, with an optional iTunes artwork lookup and no image uploads."
                     width={640}
                     height={460}
                     fetchPriority="high"
@@ -377,13 +378,14 @@ export default function App() {
                 Local-Only Data Boundary · \\.\pipe\discord-ipc-*
               </p>
               <h2 id="privacy-heading" className="heading-section mt-2 text-[var(--ink-primary)]">
-                Why your album cover stays on your desk.
+                Why your listening history stays on your desk.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
-                Most Rich Presence tools upload your current track query or cover image to a remote
-                proxy just to hand Discord a public image URL. Kyo Presence draws a hard line:
-                nothing you listen to is worth leaking to an external server. Every byte stays inside
-                local Windows memory and your local Discord named pipe.
+                Most Rich Presence tools upload your current track or cover image to a remote proxy
+                just to hand Discord a public image URL. Kyo Presence draws a hard line: no listening
+                history, no accounts, no cover uploads. When artwork is on, the only outbound request
+                is a title/artist/album search to Apple's public iTunes API; Discord fetches the
+                matching artwork URL directly. Turn artwork off and the app stays fully local.
               </p>
             </div>
 

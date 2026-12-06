@@ -38,7 +38,14 @@ export interface Config {
   discord_auto_reconnect: boolean;
 }
 
+export interface UpdateInfo {
+  latest_version: string;
+  url: string;
+}
+
 export interface Snapshot {
+  version: string;
+  update: UpdateInfo | null;
   config: Config;
   track: Track | null;
   media: MediaState;

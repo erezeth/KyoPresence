@@ -71,8 +71,8 @@ export function SetupSection() {
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
               Kyo Presence (`v0.1.0`) is under active open-source development. You can watch GitHub
-              Releases for the upcoming signed NSIS installer or compile your own `.exe` from source
-              in minutes.
+              Releases for the upcoming NSIS installer or compile your own `.exe` from source in
+              minutes.
             </p>
 
             {/* Honest release status box (R-38, C-5) */}
@@ -144,6 +144,17 @@ export function SetupSection() {
                       Discord desktop client
                     </strong>{" "}
                     running on the same Windows account.
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span aria-hidden="true" className="font-bold text-[var(--accent)]">
+                    ·
+                  </span>
+                  <span>
+                    <strong className="font-semibold text-[var(--ink-primary)]">
+                      Internet access for artwork.
+                    </strong>{" "}
+                    Optional: without it the app still works, falling back to the Discord app icon.
                   </span>
                 </li>
               </ul>
@@ -268,19 +279,25 @@ export function SetupSection() {
                     </li>
                     <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                       <strong className="font-semibold text-[var(--ink-primary)]">
-                        2. Upload the static Rich Presence icon:
+                        2. Set the application icon:
                       </strong>{" "}
-                      Under <em>Rich Presence &gt; Art Assets</em>, upload a 512x512 icon with the
-                      asset key <code className="font-mono-tech break-all text-[var(--ink-primary)]">apple_music</code>.
+                      Under <em>General Information</em>, upload the icon Discord shows when the
+                      iTunes artwork lookup has no match.
                     </li>
                     <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                       <strong className="font-semibold text-[var(--ink-primary)]">
-                        3. Set DISCORD_CLIENT_ID &amp; restart Discord:
+                        3. Set DISCORD_CLIENT_ID &amp; APP_ICON_URL, then restart Discord:
                       </strong>{" "}
-                      Replace <code className="font-mono-tech break-all text-[var(--ink-primary)]">DISCORD_CLIENT_ID</code>{" "}
-                      in <code className="font-mono-tech break-all text-[var(--ink-primary)]">src-tauri/src/discord/mod.rs</code>,
-                      rebuild, and restart both Discord and Kyo Presence so Discord refreshes its
-                      cached application name.
+                      Replace{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">DISCORD_CLIENT_ID</code>{" "}
+                      in{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">src-tauri/src/discord/mod.rs</code>{" "}
+                      and{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">APP_ICON_URL</code>{" "}
+                      in{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">src-tauri/src/discord/ipc.rs</code>{" "}
+                      if you want the fallback icon to match. Rebuild, then restart both Discord and
+                      Kyo Presence so Discord refreshes its cached application name.
                     </li>
                   </ol>
                 </div>

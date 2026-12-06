@@ -135,6 +135,9 @@ export function ArchitectureSection() {
                 Instead of scanning open processes or capturing browser tabs, Kyo Presence registers
                 native WinRT listeners and accepts only sessions whose Application User Model ID
                 begins with <code className="font-mono-tech text-[var(--ink-primary)]">AppleInc.AppleMusicWin</code>.
+                Metadata stays in memory. When artwork is on, <code className="font-mono-tech">artwork.rs</code>{" "}
+                sends the title, artist, and album to Apple's public iTunes Search API, caches the
+                match by artist and album, and never uploads an image.
               </p>
               <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">

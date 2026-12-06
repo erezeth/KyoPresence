@@ -29,6 +29,7 @@ Kyo Presence reads the current Apple Music track from the Windows media session 
 - The Discord body shows the track title, artist, then album. The large album image links to the [project site](https://erezeth.github.io/KyoPresence/); its text line carries the album.
 - Safe config writes with corrupt-file quarantine.
 - Single instance: launching the app again focuses the existing window.
+- Checks GitHub Releases on startup and hourly; Settings → About shows a link when a newer version ships.
 
 ## Requirements
 
@@ -49,6 +50,8 @@ Kyo Presence reads the current Apple Music track from the Windows media session 
 npm install
 npm run tauri dev
 ```
+
+The app version lives in `package.json`; `tauri.conf.json` points at that file, so bumping the version only touches one place.
 
 ## Build an installer
 

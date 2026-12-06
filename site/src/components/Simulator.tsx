@@ -212,17 +212,16 @@ export function Simulator() {
     if (!playing && config.clearOnPause) return null;
 
     const details = config.showTrackTitle ? truncateDiscord(title.trim() || "Untitled track") : "";
-    const metaParts: string[] = [];
-    if (config.showAlbum && album.trim()) metaParts.push(normalizeField(album));
-    if (config.showArtist && artist.trim()) metaParts.push(normalizeField(artist));
-    const stateLine = truncateDiscord(metaParts.join(" - "));
+    const artistLine = config.showArtist ? normalizeField(artist.trim()) : "";
+    const albumLine = config.showAlbum ? normalizeField(album.trim()) : "";
+    const stateLine = truncateDiscord(artistLine || albumLine);
     const hasTimestamps = playing && config.showProgress && durationSec > 0;
 
     return {
       details,
       stateLine,
       hasTimestamps,
-      largeText: "Kyo Presence",
+      largeText: artistLine ? albumLine : "",
     };
   };
 
@@ -556,7 +555,7 @@ export function Simulator() {
                           <p className="truncate text-xs text-[#9da4b3]">{album.trim()}</p>
                         )}
                         <p className="mt-2 text-[11px] text-[#9da4b3]">
-                          Cover stays in this local window only.
+                          Dashboard cover. Discord uses the public iTunes artwork URL when available.
                         </p>
                       </div>
                     </div>
@@ -640,14 +639,18 @@ export function Simulator() {
 
                   <div className="mt-3 flex items-start gap-3.5">
                     <a
-                      href="https://github.com/erezeth/KyoPresence"
+                      href="https://erezeth.github.io/KyoPresence/"
                       target="_blank"
                       rel="noreferrer"
-                      aria-label="Kyo Presence repository (Discord large asset link)"
-                      title={activity.largeText}
-                      className="block h-16 w-16 shrink-0 rounded-xl border border-white/10 bg-[#090b0f] p-1 transition-transform hover:scale-[1.03]"
+                      aria-label="Kyo Presence project site (Discord large asset link)"
+                      title={activity.largeText || "Kyo Presence"}
+                      className="block h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#090b0f] p-1 transition-transform hover:scale-[1.03]"
                     >
-                      <KyoMark className="h-full w-full" />
+                      {config.showAlbumArt ? (
+                        <SleeveArtwork palette={activePreset.palette} title={title} />
+                      ) : (
+                        <KyoMark className="h-full w-full" />
+                      )}
                     </a>
 
                     <div className="min-w-0 flex-1">
@@ -665,7 +668,9 @@ export function Simulator() {
                         </p>
                       )}
 
-                      <p className="mt-0.5 truncate text-xs text-[#9ea4b0]">{activity.largeText}</p>
+                      {activity.largeText && (
+                        <p className="mt-0.5 truncate text-xs text-[#9ea4b0]">{activity.largeText}</p>
+                      )}
                     </div>
                   </div>
 
@@ -720,7 +725,7 @@ export function Simulator() {
             </div>
 
             <p className="mt-5 border-t border-white/10 pt-3 text-xs leading-relaxed text-[#9ea4b0]">
-              Static app icon only: cover bytes are never uploaded to third-party image hosts.
+              Album art from the public iTunes catalog; app icon when no match. No image uploads.
             </p>
           </div>
 
@@ -761,8 +766,8 @@ export function Simulator() {
                 onChange={(v) => setConfig({ ...config, showProgress: v })}
               />
               <SwitchRow
-                label="Dashboard album art"
-                hint="Toggles local window cover only."
+                label="Show album artwork"
+                hint="Dashboard cover plus Discord's public iTunes URL. Off skips the lookup."
                 checked={config.showAlbumArt}
                 onChange={(v) => setConfig({ ...config, showAlbumArt: v })}
               />
