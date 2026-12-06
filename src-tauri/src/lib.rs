@@ -1,16 +1,11 @@
-mod app;
-mod artwork;
 mod commands;
-mod config;
-mod discord;
-mod media;
 mod tray;
-mod update;
 
-use app::AppState;
+use kyo_core::app::{AppState, Autostart, Snapshot, StateSink};
+use kyo_core::{config, discord, media};
 use std::sync::atomic::AtomicBool;
-use std::sync::Arc;
-use tauri::Manager;
+use std::sync::{Arc, Mutex};
+use tauri::{Emitter, Manager};
 
 pub fn run() {
     tauri::Builder::default()
@@ -56,15 +51,39 @@ fn set_up(handle: &tauri::AppHandle) -> tauri::Result<()> {
     let (status_tx, mut status_rx) = tokio::sync::mpsc::unbounded_channel();
     let retry = Arc::new(AtomicBool::new(config.discord_auto_reconnect));
 
-    let tray_menu = tray::init(handle)?;
+    let tray_menu = Arc::new(Mutex::new(Some(tray::init(handle)?)));
+
+    let sink_handle = handle.clone();
+    let sink_menu = tray_menu.clone();
+    let on_state: StateSink = Arc::new(move |snapshot: Snapshot| {
+        if let Err(err) = sink_handle.emit("state", &snapshot) {
+            log::warn!("could not emit state: {err}");
+        }
+        tray::sync(&sink_menu, &snapshot);
+    });
+
+    let autostart_handle = handle.clone();
+    let set_autostart: Autostart = Arc::new(move |enabled| {
+        use tauri_plugin_autostart::ManagerExt;
+        let manager = autostart_handle.autolaunch();
+        let result = if enabled {
+            manager.enable()
+        } else {
+            manager.disable()
+        };
+        if let Err(err) = result {
+            log::warn!("could not update Windows autostart: {err}");
+        }
+    });
 
     let state = Arc::new(AppState::new(
-        handle.clone(),
+        handle.package_info().version.to_string(),
         config.clone(),
         config_warning,
         presence_tx,
         retry.clone(),
-        tray_menu,
+        on_state,
+        set_autostart,
     ));
     handle.manage(state.clone());
 

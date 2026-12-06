@@ -1,0 +1,567 @@
+﻿component NavButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked();
+    width: 100px;
+    height: 44px;
+    border-radius: 8px;
+    background: active ? #ffffff0d : transparent;
+    Text {
+        text: label;
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: active ? #f4f4f5 : #a1a1aa;
+        font-size: 14px;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+component StatusRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <string> tone: "ok";
+    spacing: 8px;
+    alignment: start;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: tone == "ok" ? #34d399 : tone == "warn" ? #fbbf24 : #71717a;
+        }
+    }
+    Text { text: label; color: #a1a1aa; font-size: 12px; vertical-alignment: center; }
+    Text { text: value; color: #f4f4f5e6; font-size: 12px; vertical-alignment: center; }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    callback clicked();
+    width: 160px;
+    height: 44px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: primary ? #ffffff14 : transparent;
+    background: transparent;
+    Text {
+        text: label;
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: primary ? #f4f4f5 : #a1a1aa;
+        font-size: 14px;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+component ToggleSwitch inherits Rectangle {
+    in property <bool> checked;
+    callback toggled();
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: checked ? #ff6178 : #ffffff26;
+    Rectangle {
+        x: checked ? 22px : 2px;
+        y: 2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: white;
+    }
+    TouchArea { clicked => { root.toggled(); } }
+}
+
+component SettingsSection inherits Rectangle {
+    in property <string> heading;
+    in property <string> description: "";
+    background: #12161d99;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: #ffffff14;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 2px;
+        Text { text: heading; color: #f4f4f5; font-size: 14px; font-weight: 600; }
+        if description != "" : Text { text: description; color: #a1a1aa; font-size: 12px; wrap: word-wrap; }
+        Rectangle { height: 8px; }
+        @children
+    }
+}
+
+component SettingsToggle inherits Rectangle {
+    in property <string> label;
+    in property <string> hint: "";
+    in property <bool> checked: false;
+    in property <bool> last: false;
+    callback toggled(bool);
+    TouchArea { width: 100%; height: 100%; clicked => { root.toggled(!root.checked); } }
+    VerticalLayout {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 3px;
+        HorizontalLayout {
+            spacing: 16px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                Text { text: root.label; color: #f4f4f5; font-size: 14px; }
+                if root.hint != "" : Text { text: root.hint; color: #a1a1aa; font-size: 12px; wrap: word-wrap; }
+            }
+            ToggleSwitch {
+                checked: root.checked;
+                toggled => { root.toggled(!root.checked); }
+            }
+        }
+        if !root.last : Rectangle { height: 1px; background: #ffffff0d; }
+    }
+}
+
+component DelayChip inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback clicked();
+    width: label-text.preferred-width + 20px;
+    height: 30px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: selected ? #ff6178 : #ffffff14;
+    background: selected ? #ff61781f : transparent;
+    label-text := Text {
+        text: label;
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: selected ? #fda4af : #a1a1aa;
+        font-size: 12px;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+export component Tray inherits SystemTrayIcon {
+    icon: @image-url("icon.png");
+    tooltip: "Kyo Presence";
+    in property <bool> rich-presence: true;
+    callback show-window();
+    callback open-settings();
+    callback toggle-presence();
+    callback quit();
+    Menu {
+        MenuItem { title: "Show"; activated => { root.show-window(); } }
+        MenuItem { title: "Settings"; activated => { root.open-settings(); } }
+        MenuItem { title: "Rich Presence"; checkable: true; checked: root.rich-presence; activated => { root.toggle-presence(); } }
+        MenuItem { title: "Quit"; activated => { root.quit(); } }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Kyo Presence";
+    width: 780px;
+    height: 660px;
+    background: #090b0f;
+
+    in property <string> track-title: "";
+    in property <string> track-artist: "Unknown artist";
+    in property <string> track-album: "";
+    in property <string> media-label: "Not running";
+    in property <string> discord-label: "Connecting";
+    in property <string> media-tone: "warn";
+    in property <string> discord-tone: "warn";
+    in property <string> position-text: "0:00";
+    in property <string> duration-text: "--:--";
+    in property <string> version: "";
+    in property <string> discord-app: "Configured";
+    in property <bool> has-update: false;
+    in property <string> latest-version: "";
+    in property <string> update-url: "";
+    in property <bool> has-track: false;
+    in property <bool> has-art: false;
+    in property <bool> playing: false;
+    in-out property <bool> rich-presence: true;
+    in-out property <float> progress: 0.0;
+    in property <float> progress-step: 0.0;
+    in property <image> cover;
+    in-out property <int> view: 0;
+
+    in property <bool> cfg-auto-detect: true;
+    in property <bool> cfg-start-with-windows: false;
+    in property <bool> cfg-start-minimized: false;
+    in property <bool> cfg-minimize-to-tray: true;
+    in property <bool> cfg-discord-enabled: true;
+    in property <bool> cfg-show-track-title: true;
+    in property <bool> cfg-show-artist: true;
+    in property <bool> cfg-show-album: true;
+    in property <bool> cfg-show-progress: true;
+    in property <bool> cfg-show-album-art: true;
+    in property <bool> cfg-auto-reconnect: true;
+    in property <bool> cfg-clear-on-pause: false;
+    in property <bool> cfg-clear-on-stop: true;
+    in property <int> cfg-clear-delay: 2000;
+
+    callback toggle-rich-presence();
+    callback minimize-to-tray();
+    callback open-settings();
+    callback set-bool(string, bool);
+    callback set-delay(int);
+    callback open-url(string);
+
+    Timer {
+        interval: 1s;
+        running: root.playing && root.progress-step > 0;
+        triggered => {
+            root.progress = root.progress + root.progress-step;
+            if (root.progress > 1.0) {
+                root.progress = 1.0;
+            }
+        }
+    }
+
+    VerticalLayout {
+        padding: 28px;
+        spacing: 22px;
+
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 2px;
+                Text { text: "Kyo Presence"; color: #f4f4f5; font-size: 16px; font-weight: 600; }
+                Text { text: "Discord listening activity"; color: #a1a1aa; font-size: 12px; }
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                NavButton {
+                    label: "Dashboard";
+                    active: root.view == 0;
+                    clicked => { root.view = 0; }
+                }
+                NavButton {
+                    label: "Settings";
+                    active: root.view == 1;
+                    clicked => { root.view = 1; root.open-settings(); }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: #ffffff14; }
+
+        if root.view == 0 : VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 22px;
+
+            HorizontalLayout {
+                spacing: 20px;
+                StatusRow { label: "Apple Music"; value: root.media-label; tone: root.media-tone; }
+                StatusRow { label: "Discord"; value: root.discord-label; tone: root.discord-tone; }
+            }
+
+            HorizontalLayout {
+                alignment: space-between;
+                Text { text: "Now playing"; color: #f4f4f5; font-size: 14px; font-weight: 500; }
+                if root.has-track : HorizontalLayout {
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.playing ? #ff6178 : #ffffff4d; }
+                    }
+                    Text { text: root.playing ? "Playing" : "Paused"; color: #a1a1aa; font-size: 12px; vertical-alignment: center; }
+                }
+            }
+
+            if root.has-track : HorizontalLayout {
+                spacing: 24px;
+                Rectangle {
+                    width: 176px;
+                    height: 176px;
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: #ffffff14;
+                    clip: true;
+                    if root.has-art : Image {
+                        source: root.cover;
+                        image-fit: ImageFit.cover;
+                        width: 100%;
+                        height: 100%;
+                    }
+                    if !root.has-art : Text {
+                        text: "â™ª";
+                        width: 100%;
+                        height: 100%;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        color: #ffffff26;
+                        font-size: 32px;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: root.track-title; color: #f4f4f5; font-size: 24px; font-weight: 600; overflow: elide; }
+                    Text { text: root.track-artist; color: #f4f4f5cc; font-size: 14px; overflow: elide; }
+                    Text { text: root.track-album; color: #a1a1aa; font-size: 14px; overflow: elide; }
+                }
+            }
+
+            if !root.has-track : Rectangle {
+                min-height: 144px;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: #ffffff14;
+                Text {
+                    text: "Start a track in Apple Music.";
+                    width: 100%;
+                    height: 100%;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    color: #a1a1aa;
+                    font-size: 14px;
+                }
+            }
+
+            if root.has-track : VerticalLayout {
+                spacing: 8px;
+                Rectangle {
+                    height: 4px;
+                    border-radius: 2px;
+                    background: #ffffff1a;
+                    Rectangle { x: 0; y: 0; width: parent.width * root.progress; height: 100%; border-radius: 2px; background: root.playing ? #ff6178 : #ffffff4d; }
+                }
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text { text: root.position-text; color: #a1a1aa; font-size: 11px; }
+                    Text { text: root.duration-text; color: #a1a1aa; font-size: 11px; }
+                }
+            }
+
+            Rectangle {
+                background: #12161d99;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: #ffffff14;
+                HorizontalLayout {
+                    padding: 20px;
+                    alignment: space-between;
+                    VerticalLayout {
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        Text { text: "Rich Presence"; color: #f4f4f5; font-size: 14px; }
+                        Text { text: root.rich-presence ? "Your listening activity is visible on Discord." : "Nothing is being sent to Discord."; color: #a1a1aa; font-size: 12px; }
+                    }
+                    ToggleSwitch {
+                        checked: root.rich-presence;
+                        toggled => {
+                            root.rich-presence = !root.rich-presence;
+                            root.toggle-rich-presence();
+                        }
+                    }
+                }
+            }
+
+            Rectangle { vertical-stretch: 1; }
+
+            HorizontalLayout {
+                alignment: space-between;
+                ActionButton {
+                    label: "Open settings";
+                    primary: true;
+                    clicked => { root.view = 1; root.open-settings(); }
+                }
+                ActionButton {
+                    label: "Minimize to tray";
+                    primary: false;
+                    clicked => { root.minimize-to-tray(); }
+                }
+            }
+        }
+
+        if root.view == 1 : Flickable {
+            vertical-stretch: 1;
+            interactive: true;
+            content-width: root.width - 56px;
+            content-height: settings-content.preferred-height;
+            settings-content := VerticalLayout {
+                width: root.width - 56px;
+                spacing: 14px;
+
+                SettingsSection {
+                    heading: "General";
+                    description: "Startup and tray behavior.";
+                    SettingsToggle {
+                        label: "Automatic music detection";
+                        hint: "Watch Windows media sessions for Apple Music. Turning this off freezes the presence.";
+                        checked: root.cfg-auto-detect;
+                        toggled(value) => { root.set-bool("auto_detect", value); }
+                    }
+                    SettingsToggle {
+                        label: "Launch on Windows startup";
+                        hint: "Registers the app for the current Windows user.";
+                        checked: root.cfg-start-with-windows;
+                        toggled(value) => { root.set-bool("start_with_windows", value); }
+                    }
+                    SettingsToggle {
+                        label: "Start minimized to tray";
+                        hint: "No window appears at launch.";
+                        checked: root.cfg-start-minimized;
+                        toggled(value) => { root.set-bool("start_minimized", value); }
+                    }
+                    SettingsToggle {
+                        label: "Minimize to tray when closing";
+                        hint: "The close button hides the window; use tray -> Exit to quit.";
+                        checked: root.cfg-minimize-to-tray;
+                        last: true;
+                        toggled(value) => { root.set-bool("minimize_to_tray", value); }
+                    }
+                }
+
+                SettingsSection {
+                    heading: "Discord";
+                    description: "What gets sent to the Discord desktop app.";
+                    SettingsToggle {
+                        label: "Discord integration";
+                        hint: "When off, the app disconnects its presence and stops updating Discord.";
+                        checked: root.cfg-discord-enabled;
+                        toggled(value) => { root.set-bool("discord_enabled", value); }
+                    }
+                    SettingsToggle {
+                        label: "Show track title";
+                        checked: root.cfg-show-track-title;
+                        toggled(value) => { root.set-bool("show_track_title", value); }
+                    }
+                    SettingsToggle {
+                        label: "Show artist";
+                        checked: root.cfg-show-artist;
+                        toggled(value) => { root.set-bool("show_artist", value); }
+                    }
+                    SettingsToggle {
+                        label: "Show album";
+                        checked: root.cfg-show-album;
+                        toggled(value) => { root.set-bool("show_album", value); }
+                    }
+                    SettingsToggle {
+                        label: "Show playback progress";
+                        hint: "Discord animates the progress bar from start/end timestamps.";
+                        checked: root.cfg-show-progress;
+                        toggled(value) => { root.set-bool("show_progress", value); }
+                    }
+                    SettingsToggle {
+                        label: "Show album artwork";
+                        hint: "Dashboard art stays local. Discord uses the public iTunes artwork URL; this sends track/artist/album to Apple's search API.";
+                        checked: root.cfg-show-album-art;
+                        toggled(value) => { root.set-bool("show_album_art", value); }
+                    }
+                    SettingsToggle {
+                        label: "Automatically reconnect to Discord";
+                        hint: "Retries every few seconds while Discord is closed.";
+                        checked: root.cfg-auto-reconnect;
+                        last: true;
+                        toggled(value) => { root.set-bool("discord_auto_reconnect", value); }
+                    }
+                }
+
+                SettingsSection {
+                    heading: "Playback";
+                    description: "When the presence goes away.";
+                    SettingsToggle {
+                        label: "Clear presence when music is paused";
+                        checked: root.cfg-clear-on-pause;
+                        toggled(value) => { root.set-bool("clear_on_pause", value); }
+                    }
+                    SettingsToggle {
+                        label: "Clear presence when Apple Music is closed";
+                        checked: root.cfg-clear-on-stop;
+                        toggled(value) => { root.set-bool("clear_on_stop", value); }
+                    }
+                    HorizontalLayout {
+                        padding-top: 12px;
+                        padding-bottom: 12px;
+                        spacing: 16px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 3px;
+                            Text { text: "Delay before clearing"; color: #f4f4f5; font-size: 14px; }
+                            Text { text: "Prevents flicker when one track ends and the next begins."; color: #a1a1aa; font-size: 12px; wrap: word-wrap; }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: end;
+                            DelayChip {
+                                label: "Immediately";
+                                selected: root.cfg-clear-delay == 0;
+                                clicked => { root.set-delay(0); }
+                            }
+                            DelayChip {
+                                label: "1 s";
+                                selected: root.cfg-clear-delay == 1000;
+                                clicked => { root.set-delay(1000); }
+                            }
+                            DelayChip {
+                                label: "2 s";
+                                selected: root.cfg-clear-delay == 2000;
+                                clicked => { root.set-delay(2000); }
+                            }
+                            DelayChip {
+                                label: "5 s";
+                                selected: root.cfg-clear-delay == 5000;
+                                clicked => { root.set-delay(5000); }
+                            }
+                        }
+                    }
+                }
+
+                SettingsSection {
+                    heading: "Privacy";
+                    description: "No history, no telemetry, no uploads. Artwork lookup sends track metadata to Apple.";
+                    SettingsToggle {
+                        label: "Show listening activity";
+                        hint: "The master switch. Off means nothing is sent to Discord.";
+                        checked: root.rich-presence;
+                        toggled(value) => { root.set-bool("rich_presence_enabled", value); }
+                    }
+                    Text {
+                        text: "The app talks to the Discord desktop app over a local named pipe. When album artwork is on, it also queries Apple's iTunes Search API with the track title, artist, and album, and caches the public artwork URL in memory. Metadata is never written to disk.";
+                        color: #71717a;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                SettingsSection {
+                    heading: "About";
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text { text: "Version"; color: #a1a1aa; font-size: 12px; }
+                        Text { text: root.version; color: #d4d4d8; font-size: 12px; }
+                    }
+                    if root.has-update : HorizontalLayout {
+                        alignment: space-between;
+                        Text { text: "Update available"; color: #fda4af; font-size: 12px; }
+                        Rectangle {
+                            width: link-text.preferred-width;
+                            height: link-text.preferred-height;
+                            link-text := Text { text: root.latest-version; color: #fda4af; font-size: 12px; }
+                            TouchArea { clicked => { root.open-url(root.update-url); } }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text { text: "Discord application"; color: #a1a1aa; font-size: 12px; }
+                        Text { text: root.discord-app; color: #d4d4d8; font-size: 12px; }
+                    }
+                    Rectangle { height: 1px; background: #ffffff0d; }
+                    VerticalLayout {
+                        spacing: 5px;
+                        Text { text: "- Discord artwork comes from the iTunes Search API; without a match it uses the static app icon."; color: #71717a; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "- Discord shows \"Listening to\" plus the app name, then the track title and album - artist."; color: #71717a; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "- Only the Apple Music Store app is detected; iTunes classic is not supported."; color: #71717a; font-size: 11px; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -2094,12 +2094,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "kyo-core"
+version = "0.2.0"
+dependencies = [
+ "base64 0.22.1",
+ "discord-rich-presence",
+ "log",
+ "serde",
+ "serde_json",
+ "tokio",
+ "windows 0.61.3",
+]
+
+[[package]]
 name = "kyo-presence"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "discord-rich-presence",
  "embed-resource",
+ "kyo-core",
  "log",
  "serde",
  "serde_json",

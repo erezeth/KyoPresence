@@ -1,6 +1,6 @@
-use crate::app::AppState;
-use std::sync::Arc;
-use tauri::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
+use kyo_core::app::{AppState, Snapshot};
+use std::sync::{Arc, Mutex};
+use tauri::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, MenuItemKind, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -58,5 +58,24 @@ pub fn show_dashboard(app: &AppHandle) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+    }
+}
+
+pub fn sync(menu: &Mutex<Option<Menu<tauri::Wry>>>, snapshot: &Snapshot) {
+    // Do not hold the menu lock while calling menu methods: those block
+    // until the main thread runs them, which can deadlock a tray click.
+    let (status, toggle) = {
+        let menu_lock = menu.lock().unwrap();
+        let Some(menu) = menu_lock.as_ref() else {
+            return;
+        };
+        (menu.get("tray_status"), menu.get("tray_toggle"))
+    };
+
+    if let Some(MenuItemKind::MenuItem(item)) = status {
+        let _ = item.set_text(format!("Discord: {}", snapshot.discord.label()));
+    }
+    if let Some(MenuItemKind::Check(item)) = toggle {
+        let _ = item.set_checked(snapshot.config.rich_presence_enabled);
     }
 }

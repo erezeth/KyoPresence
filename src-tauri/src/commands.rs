@@ -1,5 +1,5 @@
-use crate::app::{AppState, Snapshot};
-use crate::config::Config;
+use kyo_core::app::{AppState, Snapshot};
+use kyo_core::config::Config;
 use std::sync::Arc;
 use tauri::Manager;
 
