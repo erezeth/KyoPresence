@@ -2,4 +2,4 @@
 .agents/** linguist-vendored
 
 #website
-site/** linguist-vendored
+site/** linguist-detectable=false
