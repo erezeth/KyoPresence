@@ -1,5 +1,3 @@
-# Kyo Presence
-
 <div align="center">
   <img src="app/ui/icon.png" width="180" height="180" alt="Kyo Presence icon" />
 
