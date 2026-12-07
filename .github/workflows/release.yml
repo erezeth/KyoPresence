@@ -30,13 +30,43 @@ jobs:
             core -> target
             app -> target
 
-      - run: cargo install cargo-packager --version 0.11.8 --locked
-      - run: cargo packager --release --manifest-path app\Cargo.toml
+      - name: Install cargo-packager
+        run: cargo install cargo-packager --version 0.11.8 --locked
 
-      - uses: softprops/action-gh-release@v2
+      - name: Build Windows installer
+        run: cargo packager --release --manifest-path app/Cargo.toml
+
+      - name: Prepare release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+
+          $portable = "app/target/release/kyo-presence.exe"
+
+          if (!(Test-Path $portable)) {
+            throw "Portable executable not found: $portable"
+          }
+
+          Copy-Item $portable "release-assets/KyoPresence-Portable.exe"
+
+          $installer = Get-ChildItem -Path "app/target" -Filter "*x64-setup.exe" -File -Recurse |
+            Select-Object -First 1
+
+          if (!$installer) {
+            throw "NSIS installer not found."
+          }
+
+          Copy-Item $installer.FullName "release-assets/KyoPresence-Setup.exe"
+
+          Get-ChildItem release-assets
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           name: Kyo Presence ${{ inputs.tag }}
           prerelease: ${{ inputs.prerelease }}
           generate_release_notes: true
-          files: app/target/release/kyo-presence_*_x64-setup.exe
+          files: |
+            release-assets/KyoPresence-Setup.exe
+            release-assets/KyoPresence-Portable.exe
