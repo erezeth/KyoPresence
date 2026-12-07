@@ -171,7 +171,7 @@ impl AppState {
             return;
         };
         let current = self.version.clone();
-        let update = crate::update::is_newer(&current, &release.version).then(|| UpdateInfo {
+        let update = crate::update::is_newer(&current, &release.version).then_some(UpdateInfo {
             latest_version: release.version,
             url: release.url,
         });
