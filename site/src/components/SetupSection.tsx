@@ -5,11 +5,10 @@ type SetupTab = "build" | "portal";
 
 const BUILD_COMMANDS = `git clone https://github.com/erezeth/KyoPresence.git
 cd KyoPresence
-npm install
-npm run tauri build`;
+cargo install cargo-packager --version 0.11.8 --locked
+cargo packager --release --manifest-path app\\Cargo.toml`;
 
-const DEV_COMMANDS = `npm install
-npm run tauri dev`;
+const DEV_COMMANDS = `cargo run --release --manifest-path app\\Cargo.toml`;
 
 function CopyCodeBlock({ label, code }: { label: string; code: string }) {
   const [copied, setCopied] = useState(false);
@@ -70,22 +69,21 @@ export function SetupSection() {
               System requirements & setup.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-              Kyo Presence (`v0.1.0`) is under active open-source development. You can watch GitHub
-              Releases for the upcoming NSIS installer or compile your own `.exe` from source in
-              minutes.
+              Kyo Presence (`v0.2.0`) is in beta. Watch GitHub Releases for the NSIS installer, or
+              compile the native app from source.
             </p>
 
             {/* Honest release status box (R-38, C-5) */}
             <div className="mt-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-panel)] p-5">
               <div className="flex items-center gap-2.5 text-sm font-bold text-[var(--ink-primary)]">
                 <WindowsIcon className="h-4 w-4 text-[var(--accent)]" />
-                <span>Windows Build Status · v0.1.0</span>
+                <span>Windows Build Status · v0.2.0 Beta</span>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                 The release workflow compiles{" "}
-                <code className="font-mono-tech text-xs">KyoPresence-Installer.exe</code> via Tauri
-                NSIS. Prebuilt public binaries are published on the GitHub Releases page as tags
-                ship.
+                <code className="font-mono-tech text-xs">kyo-presence_&lt;version&gt;_x64-setup.exe</code>{" "}
+                with cargo-packager NSIS. Prebuilt public binaries are published on the GitHub
+                Releases page as tags ship.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <a
@@ -215,15 +213,12 @@ export function SetupSection() {
                 >
                   <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                     Requires{" "}
-                    <strong className="font-semibold text-[var(--ink-primary)]">Node.js 20+</strong>{" "}
-                    and{" "}
                     <strong className="font-semibold text-[var(--ink-primary)]">
                       Rust (2021 edition)
                     </strong>{" "}
-                    with either the MSVC or GNU MinGW-w64 toolchain. A default Discord Client ID is
-                    already configured in{" "}
+                    with the MSVC toolchain. A default Discord Client ID is already configured in{" "}
                     <code className="font-mono-tech text-xs text-[var(--ink-primary)]">
-                      src-tauri/src/discord/mod.rs
+                      core/src/discord/mod.rs
                     </code>
                     .
                   </p>
@@ -235,7 +230,7 @@ export function SetupSection() {
                   <p className="text-xs text-[var(--ink-muted)]">
                     Outputs{" "}
                     <code className="font-mono-tech break-all text-[var(--ink-primary)]">
-                      src-tauri/target/release/bundle/nsis/KyoPresence-Installer.exe
+                      app/target/release/kyo-presence_&lt;version&gt;_x64-setup.exe
                     </code>
                     .
                   </p>
@@ -291,11 +286,11 @@ export function SetupSection() {
                       Replace{" "}
                       <code className="font-mono-tech break-all text-[var(--ink-primary)]">DISCORD_CLIENT_ID</code>{" "}
                       in{" "}
-                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">src-tauri/src/discord/mod.rs</code>{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">core/src/discord/mod.rs</code>{" "}
                       and{" "}
                       <code className="font-mono-tech break-all text-[var(--ink-primary)]">APP_ICON_URL</code>{" "}
                       in{" "}
-                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">src-tauri/src/discord/ipc.rs</code>{" "}
+                      <code className="font-mono-tech break-all text-[var(--ink-primary)]">core/src/discord/ipc.rs</code>{" "}
                       if you want the fallback icon to match. Rebuild, then restart both Discord and
                       Kyo Presence so Discord refreshes its cached application name.
                     </li>

@@ -45,18 +45,21 @@ component ActionButton inherits Rectangle {
     height: 44px;
     border-radius: 8px;
     border-width: 1px;
-    border-color: primary ? #ffffff14 : transparent;
-    background: transparent;
+    border-color: primary ? #ffffff14 : touch.has-hover ? #ffffff26 : transparent;
+    background: touch.has-hover ? #ffffff0d : transparent;
     Text {
         text: label;
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: primary ? #f4f4f5 : #a1a1aa;
+        color: primary || touch.has-hover ? #f4f4f5 : #a1a1aa;
         font-size: 14px;
     }
-    TouchArea { clicked => { root.clicked(); } }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
 }
 
 component ToggleSwitch inherits Rectangle {
@@ -194,7 +197,6 @@ export component AppWindow inherits Window {
     in property <bool> cfg-start-minimized: false;
     in property <bool> cfg-minimize-to-tray: true;
     in property <bool> cfg-discord-enabled: true;
-    in property <bool> cfg-show-track-title: true;
     in property <bool> cfg-show-artist: true;
     in property <bool> cfg-show-album: true;
     in property <bool> cfg-show-progress: true;
@@ -427,11 +429,6 @@ export component AppWindow inherits Window {
                         hint: "When off, the app disconnects its presence and stops updating Discord.";
                         checked: root.cfg-discord-enabled;
                         toggled(value) => { root.set-bool("discord_enabled", value); }
-                    }
-                    SettingsToggle {
-                        label: "Show track title";
-                        checked: root.cfg-show-track-title;
-                        toggled(value) => { root.set-bool("show_track_title", value); }
                     }
                     SettingsToggle {
                         label: "Show artist";

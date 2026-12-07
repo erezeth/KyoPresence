@@ -7,12 +7,12 @@ const rawBase = process.env.VITE_BASE_PATH?.trim();
 const base = rawBase ? rawBase.replace(/\/+$/, "/") : "./";
 
 export default defineConfig({
-  root: resolve(__dirname, "site"),
+  root: resolve(import.meta.dirname, "site"),
   base,
-  publicDir: resolve(__dirname, "site/public"),
+  publicDir: resolve(import.meta.dirname, "site/public"),
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: resolve(__dirname, "dist-site"),
+    outDir: resolve(import.meta.dirname, "dist-site"),
     emptyOutDir: true,
   },
   server: {

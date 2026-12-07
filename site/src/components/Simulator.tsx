@@ -46,7 +46,6 @@ const PRESETS: SamplePreset[] = [
 
 interface SimConfig {
   richPresenceEnabled: boolean;
-  showTrackTitle: boolean;
   showArtist: boolean;
   showAlbum: boolean;
   showProgress: boolean;
@@ -61,7 +60,7 @@ function formatTime(totalSeconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-// Mirrors src-tauri/src/media/mod.rs clean_metadata & truncate_chars
+// Mirrors core/src/media/mod.rs clean_metadata & truncate_chars
 function normalizeField(input: string): string {
   return input.replace(/[\u2013\u2014]/g, "-").trim();
 }
@@ -176,7 +175,6 @@ export function Simulator() {
 
   const [config, setConfig] = useState<SimConfig>({
     richPresenceEnabled: true,
-    showTrackTitle: true,
     showArtist: true,
     showAlbum: true,
     showProgress: true,
@@ -205,13 +203,13 @@ export function Simulator() {
     setScenario("active");
   };
 
-  // Exact port of build_activity() in src-tauri/src/discord/mod.rs
+  // Exact port of build_activity() in core/src/discord/mod.rs
   const computeDiscordActivity = () => {
     if (scenario !== "active") return null;
     if (!config.richPresenceEnabled) return null;
     if (!playing && config.clearOnPause) return null;
 
-    const details = config.showTrackTitle ? truncateDiscord(title.trim() || "Untitled track") : "";
+    const details = truncateDiscord(title.trim() || "Untitled track");
     const artistLine = config.showArtist ? normalizeField(artist.trim()) : "";
     const albumLine = config.showAlbum ? normalizeField(album.trim()) : "";
     const stateLine = truncateDiscord(artistLine || albumLine);
@@ -239,14 +237,14 @@ export function Simulator() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono-tech text-xs font-medium text-[var(--accent)]">
-              Interactive Workbench · Mirrors src-tauri/src/discord/mod.rs
+              Interactive Workbench · Mirrors core/src/discord/mod.rs
             </p>
             <h2 id="simulator-heading" className="heading-section mt-2 text-[var(--ink-primary)]">
               Test every state before installing.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
               Toggle settings, scrub the timeline, edit track metadata, or simulate pipe states to
-              inspect how the local Tauri dashboard and Discord Rich Presence respond together.
+              inspect how the native dashboard and Discord Rich Presence respond together.
             </p>
           </div>
 
@@ -383,7 +381,7 @@ export function Simulator() {
           className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12"
           style={{ boxShadow: "var(--stage-shadow)" }}
         >
-          {/* Zone 1: Kyo Presence Desktop App Window (Native dark Tauri surface) */}
+          {/* Zone 1: Kyo Presence Desktop App Window (Native dark Slint surface) */}
           <div className="flex flex-col justify-between rounded-2xl border border-[#262c3a] bg-[#090b0f] p-5 text-[#f4f4f5] sm:p-6 lg:col-span-5">
             <div>
               {/* Window Titlebar */}
@@ -392,7 +390,7 @@ export function Simulator() {
                   <KyoMark className="h-6 w-6" />
                   <div>
                     <p className="text-sm font-semibold leading-none text-[#f4f4f5]">Kyo Presence</p>
-                    <p className="mt-1 text-xs text-[#9da4b3]">Local Tauri 2 window</p>
+                    <p className="mt-1 text-xs text-[#9da4b3]">Local Slint window</p>
                   </div>
                 </div>
                 <span className="font-mono-tech rounded-md border border-white/10 bg-[#121721] px-2 py-1 text-[11px] text-[#cacdd6]">
@@ -743,11 +741,6 @@ export function Simulator() {
                 hint="Master switch for Discord updates."
                 checked={config.richPresenceEnabled}
                 onChange={(v) => setConfig({ ...config, richPresenceEnabled: v })}
-              />
-              <SwitchRow
-                label="Show track title"
-                checked={config.showTrackTitle}
-                onChange={(v) => setConfig({ ...config, showTrackTitle: v })}
               />
               <SwitchRow
                 label="Show artist"

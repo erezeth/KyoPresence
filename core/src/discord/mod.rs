@@ -64,11 +64,7 @@ pub fn build_activity(
         return None;
     }
 
-    let details = if cfg.show_track_title {
-        truncate_chars(&track.title, 128)
-    } else {
-        String::new()
-    };
+    let details = truncate_chars(&track.title, 128);
 
     let artist = if cfg.show_artist {
         track
@@ -171,29 +167,16 @@ mod tests {
     }
 
     #[test]
-    fn hidden_fields_leave_body_empty() {
+    fn hidden_artist_and_album_leave_only_title() {
         let cfg = Config {
-            show_track_title: false,
             show_artist: false,
             show_album: false,
             ..Config::default()
         };
         let a = build_activity(&track(true), &cfg, 1_000_000, None).unwrap();
-        assert_eq!(a.details, "");
+        assert_eq!(a.details, "Song");
         assert_eq!(a.state, "");
         assert_eq!(a.large_text, None);
-    }
-
-    #[test]
-    fn hidden_title_keeps_album_info() {
-        let cfg = Config {
-            show_track_title: false,
-            ..Config::default()
-        };
-        let a = build_activity(&track(true), &cfg, 1_000_000, None).unwrap();
-        assert_eq!(a.details, "");
-        assert_eq!(a.state, "Artist");
-        assert_eq!(a.large_text.as_deref(), Some("Album"));
     }
 
     #[test]

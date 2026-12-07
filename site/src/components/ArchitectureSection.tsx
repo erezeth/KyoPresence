@@ -128,7 +128,7 @@ export function ArchitectureSection() {
                   1. Filtered Windows SMTC Subscriptions
                 </h3>
                 <code className="font-mono-tech text-xs text-[var(--ink-muted)]">
-                  src-tauri/src/media/smtc.rs
+                  core/src/media/smtc.rs
                 </code>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
@@ -183,7 +183,7 @@ export function ArchitectureSection() {
                     2. Timestamp-Animated Discord Progress
                   </h3>
                   <code className="font-mono-tech text-xs text-[var(--ink-muted)]">
-                    discord/mod.rs
+                    core/src/discord/mod.rs
                   </code>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -201,7 +201,7 @@ export function ArchitectureSection() {
                   <h3 className="text-lg font-bold text-[var(--ink-primary)]">
                     3. 3-Second Coalescing & Generation Debounce
                   </h3>
-                  <code className="font-mono-tech text-xs text-[var(--ink-muted)]">app.rs</code>
+                  <code className="font-mono-tech text-xs text-[var(--ink-muted)]">core/src/app.rs</code>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   Skipping through five songs in two seconds will not hit Discord rate limits.
@@ -217,7 +217,7 @@ export function ArchitectureSection() {
                     4. Named-Pipe Backoff & Corrupt-Config Quarantine
                   </h3>
                   <code className="font-mono-tech text-xs text-[var(--ink-muted)]">
-                    discord/ipc.rs · config.rs
+                    core/src/discord/ipc.rs · core/src/config.rs
                   </code>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">

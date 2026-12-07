@@ -13,7 +13,6 @@ pub struct Config {
     pub start_with_windows: bool,
     pub start_minimized: bool,
     pub minimize_to_tray: bool,
-    pub show_track_title: bool,
     pub show_artist: bool,
     pub show_album: bool,
     pub show_progress: bool,
@@ -34,7 +33,6 @@ impl Default for Config {
             start_with_windows: false,
             start_minimized: false,
             minimize_to_tray: true,
-            show_track_title: true,
             show_artist: true,
             show_album: true,
             show_progress: true,
@@ -157,7 +155,6 @@ mod tests {
         let (cfg, warning) = Config::load(&dir);
         assert!(warning.is_none());
         assert!(!cfg.show_artist);
-        assert!(cfg.show_track_title);
     }
 
     #[test]

@@ -1,10 +1,12 @@
-﻿slint::include_modules!();
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+slint::include_modules!();
 mod single;
 
 use base64::Engine as _;
 use kyo_core::app::{AppState, Autostart, Snapshot, StateSink};
 use kyo_core::discord::DiscordState;
-use kyo_core::media::{self, MediaState, Track, now_ms};
+use kyo_core::media::{self, now_ms, MediaState, Track};
 use kyo_core::{config, discord};
 use std::cell::RefCell;
 use std::sync::atomic::AtomicBool;
@@ -74,7 +76,9 @@ fn elapsed(track: &Track) -> u64 {
         0
     };
     let value = track.position_ms.saturating_add(extra);
-    track.duration_ms.map_or(value, |duration| value.min(duration))
+    track
+        .duration_ms
+        .map_or(value, |duration| value.min(duration))
 }
 
 fn media_label(media: MediaState, has_track: bool) -> &'static str {
@@ -122,7 +126,9 @@ fn apply_snapshot(ui: &AppWindow, snapshot: &Snapshot) {
 
     ui.set_has_track(has_track);
     let cover = if config.show_album_art {
-        track.and_then(|track| track.art.as_deref()).and_then(art_image)
+        track
+            .and_then(|track| track.art.as_deref())
+            .and_then(art_image)
     } else {
         None
     };
@@ -136,12 +142,7 @@ fn apply_snapshot(ui: &AppWindow, snapshot: &Snapshot) {
     ui.set_playing(track.map(|track| track.playing).unwrap_or(false));
     ui.set_progress(progress);
     ui.set_progress_step(step);
-    ui.set_track_title(
-        track
-            .map(|track| track.title.as_str())
-            .unwrap_or("")
-            .into(),
-    );
+    ui.set_track_title(track.map(|track| track.title.as_str()).unwrap_or("").into());
     ui.set_track_artist(
         track
             .and_then(|track| track.artist.as_deref())
@@ -183,7 +184,6 @@ fn apply_snapshot(ui: &AppWindow, snapshot: &Snapshot) {
     ui.set_cfg_start_minimized(config.start_minimized);
     ui.set_cfg_minimize_to_tray(config.minimize_to_tray);
     ui.set_cfg_discord_enabled(config.discord_enabled);
-    ui.set_cfg_show_track_title(config.show_track_title);
     ui.set_cfg_show_artist(config.show_artist);
     ui.set_cfg_show_album(config.show_album);
     ui.set_cfg_show_progress(config.show_progress);
@@ -204,39 +204,6 @@ fn apply_snapshot(ui: &AppWindow, snapshot: &Snapshot) {
             ui.set_latest_version("".into());
             ui.set_update_url("".into());
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn track(duration: Option<u64>, playing: bool) -> Track {
-        Track {
-            id: "id".into(),
-            app_id: "AppleInc.AppleMusicWin_test!App".into(),
-            title: "Song".into(),
-            artist: None,
-            album: None,
-            art: None,
-            duration_ms: duration,
-            position_ms: 1_000,
-            playing,
-            position_at: now_ms(),
-        }
-    }
-
-    #[test]
-    fn formats_time_as_minutes_and_seconds() {
-        assert_eq!(format_time(0), "0:00");
-        assert_eq!(format_time(65_000), "1:05");
-        assert_eq!(format_time(3_600_000), "60:00");
-    }
-
-    #[test]
-    fn elapsed_clamps_a_playing_track_to_its_duration() {
-        assert_eq!(elapsed(&track(Some(500), true)), 500);
-        assert_eq!(elapsed(&track(None, false)), 1_000);
     }
 }
 
@@ -289,7 +256,11 @@ fn main() -> Result<(), slint::PlatformError> {
             .build();
         match auto {
             Ok(auto) => {
-                let result = if enabled { auto.enable() } else { auto.disable() };
+                let result = if enabled {
+                    auto.enable()
+                } else {
+                    auto.disable()
+                };
                 if let Err(err) = result {
                     log::warn!("could not update Windows autostart: {err}");
                 }
@@ -298,6 +269,7 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    let sync_autostart = set_autostart.clone();
     let state = Arc::new(AppState::new(
         version(),
         config.clone(),
@@ -307,6 +279,7 @@ fn main() -> Result<(), slint::PlatformError> {
         on_state,
         set_autostart,
     ));
+    sync_autostart(config.start_with_windows);
 
     apply_snapshot(&ui, &state.snapshot());
 
@@ -339,7 +312,6 @@ fn main() -> Result<(), slint::PlatformError> {
                 "start_minimized" => &mut config.start_minimized,
                 "minimize_to_tray" => &mut config.minimize_to_tray,
                 "discord_enabled" => &mut config.discord_enabled,
-                "show_track_title" => &mut config.show_track_title,
                 "show_artist" => &mut config.show_artist,
                 "show_album" => &mut config.show_album,
                 "show_progress" => &mut config.show_progress,
@@ -466,3 +438,35 @@ fn main() -> Result<(), slint::PlatformError> {
     Ok(())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn track(duration: Option<u64>, playing: bool) -> Track {
+        Track {
+            id: "id".into(),
+            app_id: "AppleInc.AppleMusicWin_test!App".into(),
+            title: "Song".into(),
+            artist: None,
+            album: None,
+            art: None,
+            duration_ms: duration,
+            position_ms: 1_000,
+            playing,
+            position_at: now_ms(),
+        }
+    }
+
+    #[test]
+    fn formats_time_as_minutes_and_seconds() {
+        assert_eq!(format_time(0), "0:00");
+        assert_eq!(format_time(65_000), "1:05");
+        assert_eq!(format_time(3_600_000), "60:00");
+    }
+
+    #[test]
+    fn elapsed_clamps_a_playing_track_to_its_duration() {
+        assert_eq!(elapsed(&track(Some(500), true)), 500);
+        assert_eq!(elapsed(&track(None, false)), 1_000);
+    }
+}

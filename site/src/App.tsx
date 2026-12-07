@@ -67,7 +67,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How can I make the Discord header say "Listening to Apple Music" instead of "Listening to Kyo Presence"?',
-    a: 'For Listening activities with status_display_type set to 0, Discord always prints the application name registered in the Discord Developer Portal. Create your own application at discord.com/developers/applications named "Apple Music", upload its application icon, then replace DISCORD_CLIENT_ID (and APP_ICON_URL for the fallback icon) in src-tauri/src/discord/, rebuild, and restart Discord to clear its cached app name.',
+    a: 'For Listening activities with status_display_type set to 0, Discord always prints the application name registered in the Discord Developer Portal. Create your own application at discord.com/developers/applications named "Apple Music", upload its application icon, then replace DISCORD_CLIENT_ID (and APP_ICON_URL for the fallback icon) in core/src/discord/, rebuild, and restart Discord to clear its cached app name.',
   },
   {
     q: "Why is the playback progress bar hidden during Apple Music live radio stations?",
@@ -327,13 +327,13 @@ export default function App() {
                   <div>
                     <dt className="text-xs text-[var(--ink-muted)]">Desktop Core</dt>
                     <dd className="mt-1 text-sm font-bold text-[var(--ink-primary)]">
-                      Tauri 2 + Rust 2021
+                      Slint + Rust 2021
                     </dd>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
                     <dt className="text-xs text-[var(--ink-muted)]">License &amp; Release</dt>
                     <dd className="mt-1 text-sm font-bold text-[var(--ink-primary)]">
-                      GPL-3.0 · v0.1.0 Dev
+                      GPL-3.0 · v0.2.0 Beta
                     </dd>
                   </div>
                 </dl>

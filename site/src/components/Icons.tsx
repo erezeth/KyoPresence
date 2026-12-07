@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-// Signature brand emblem matching src-tauri/icons/icon.svg
+// Signature brand emblem matching app/ui/icon.png
 export function KyoMark({ className = "h-8 w-8", ...props }: IconProps) {
   return (
     <svg viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className} {...props}>

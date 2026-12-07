@@ -1,5 +1,5 @@
 ﻿[package]
-name = "kyo-native-app"
+name = "kyo-presence"
 version = "0.2.0"
 description = "Apple Music playback as Discord Rich Presence"
 authors = ["Erezeth"]
@@ -14,6 +14,9 @@ publisher = "Erezeth"
 icons = ["ui/icon.ico"]
 formats = ["nsis"]
 before-packaging-command = "cargo build --release"
+
+[package.metadata.packager.nsis]
+installer-icon = "ui/icon.ico"
 
 [dependencies]
 auto-launch = "0.6"
@@ -38,6 +41,7 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [build-dependencies]
+embed-resource = "3"
 slint-build = "1.19"
 
 [profile.release]
