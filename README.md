@@ -48,10 +48,8 @@ Kyo Presence reads the current Apple Music track from the Windows media session 
 
 ## Screenshots
 
-<!-- Replace these paths with actual screenshots when available. -->
-
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" width="700" alt="Kyo Presence Dashboard" />
+  <img src="app/ui/example.svg" width="700" alt="Kyo Presence Dashboard" />
 </p>
 
 ## Requirements
