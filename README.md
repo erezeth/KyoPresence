@@ -53,13 +53,26 @@ npm run tauri dev
 
 The app version lives in `package.json`; `tauri.conf.json` points at that file, so bumping the version only touches one place.
 
-An experimental, non-shipped Slint UI lives in `native-app/` (Stage B shell); it is not part of the app build.
+The Stage B Slint shell lives in `native-app/`. It shares the Rust engine in `core/` and currently runs alongside the Tauri shell while parity work finishes:
+
+```powershell
+cargo run --release --manifest-path native-app\Cargo.toml
+```
+
+Its log is `%APPDATA%\KyoPresence\kyo-presence.log` (rotated to `.old` at 1 MiB).
 
 ## Build an installer
 
 ```powershell
 npm run tauri build
 # -> src-tauri/target/release/bundle/nsis/KyoPresence-Installer.exe
+```
+
+Native Slint installer (needs `cargo install cargo-packager --version 0.11.8 --locked`):
+
+```powershell
+cargo packager --release --manifest-path native-app\Cargo.toml
+# -> native-app/target/release/kyo-native-app_<version>_x64-setup.exe
 ```
 
 ## How it works

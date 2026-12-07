@@ -2,6 +2,7 @@ node_modules
 dist
 dist-site
 src-tauri/target
+core/target
 native-app/target
 src-tauri/gen/schemas
 *.log

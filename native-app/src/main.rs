@@ -34,6 +34,26 @@ fn art_image(data_url: &str) -> Option<slint::Image> {
     })
 }
 
+fn init_logging() {
+    let dir = config::config_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("kyo-presence.log");
+    if std::fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0) > 1_048_576 {
+        let _ = std::fs::rename(&path, dir.join("kyo-presence.log.old"));
+    }
+    if let Ok(file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        let _ = simplelog::WriteLogger::init(
+            simplelog::LevelFilter::Info,
+            simplelog::Config::default(),
+            file,
+        );
+    }
+}
+
 fn version() -> String {
     include_str!("../../package.json")
         .parse::<serde_json::Value>()
@@ -187,7 +207,41 @@ fn apply_snapshot(ui: &AppWindow, snapshot: &Snapshot) {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn track(duration: Option<u64>, playing: bool) -> Track {
+        Track {
+            id: "id".into(),
+            app_id: "AppleInc.AppleMusicWin_test!App".into(),
+            title: "Song".into(),
+            artist: None,
+            album: None,
+            art: None,
+            duration_ms: duration,
+            position_ms: 1_000,
+            playing,
+            position_at: now_ms(),
+        }
+    }
+
+    #[test]
+    fn formats_time_as_minutes_and_seconds() {
+        assert_eq!(format_time(0), "0:00");
+        assert_eq!(format_time(65_000), "1:05");
+        assert_eq!(format_time(3_600_000), "60:00");
+    }
+
+    #[test]
+    fn elapsed_clamps_a_playing_track_to_its_duration() {
+        assert_eq!(elapsed(&track(Some(500), true)), 500);
+        assert_eq!(elapsed(&track(None, false)), 1_000);
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
+    init_logging();
     let _instance = match single::acquire("KyoPresence") {
         Some(guard) => guard,
         None => {
