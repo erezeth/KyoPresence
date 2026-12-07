@@ -333,7 +333,7 @@ export default function App() {
                   <div className="col-span-2 sm:col-span-1">
                     <dt className="text-xs text-[var(--ink-muted)]">License &amp; Release</dt>
                     <dd className="mt-1 text-sm font-bold text-[var(--ink-primary)]">
-                      GPL-3.0 · v0.2.0 Beta
+                      GPL-3.0 · v1.0.0 Beta
                     </dd>
                   </div>
                 </dl>
