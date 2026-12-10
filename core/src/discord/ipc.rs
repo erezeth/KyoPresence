@@ -10,10 +10,10 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 const CLIENT_ID: &str = super::DISCORD_CLIENT_ID;
 const WEBSITE_URL: &str = "https://erezeth.github.io/KyoPresence/";
-// shortcut: this pins the current app icon hash; refresh it if the icon
-// changes in the Developer Portal.
-const APP_ICON_URL: &str =
-    "https://cdn.discordapp.com/app-icons/1577281476217675850/e531e87b23b049b7c216401841102654.png";
+// Rich Presence asset name from the Developer Portal. Re-uploading the
+// image under this key updates it without a rebuild; the Discord client may
+// keep showing the cached copy until it restarts.
+const APP_ICON_ASSET: &str = "apple_music";
 
 /// Owns the Discord named-pipe connection on its own thread: the crate is
 /// blocking, and a dedicated thread makes "reconnect" a plain loop.
@@ -122,7 +122,7 @@ fn connect() -> Result<DiscordIpcClient, String> {
 }
 
 fn to_rpc(a: &Activity) -> RpcActivity<'_> {
-    let mut assets = Assets::new().large_image(a.art_url.as_deref().unwrap_or(APP_ICON_URL));
+    let mut assets = Assets::new().large_image(a.art_url.as_deref().unwrap_or(APP_ICON_ASSET));
     if let Some(text) = a.large_text.as_deref() {
         assets = assets.large_text(text);
     }
@@ -179,7 +179,7 @@ pub fn retry_delay(attempt: u32) -> Duration {
 
 #[cfg(test)]
 mod tests {
-    use super::{activity_json, retry_delay, Activity, APP_ICON_URL, WEBSITE_URL};
+    use super::{activity_json, retry_delay, Activity, APP_ICON_ASSET, WEBSITE_URL};
     use std::time::Duration;
 
     #[test]
@@ -205,7 +205,7 @@ mod tests {
         assert_eq!(p["status_display_type"], 0);
         assert_eq!(p["details"], "Song");
         assert_eq!(p["state"], "Artist");
-        assert_eq!(p["assets"]["large_image"], APP_ICON_URL);
+        assert_eq!(p["assets"]["large_image"], APP_ICON_ASSET);
         assert_eq!(p["assets"]["large_url"], WEBSITE_URL);
         assert_eq!(p["assets"]["large_text"], "Album");
         assert!(p.get("buttons").is_none());

@@ -1,7 +1,7 @@
 {
   "name": "kyo-presence",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Lightweight Windows tray app that shows your Apple Music playback as Discord Rich Presence. Event-driven SMTC detection, no polling. Built with Rust and Slint. All listening data stays on your PC.",
   "type": "module",
   "scripts": {

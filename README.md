@@ -64,7 +64,7 @@ Kyo Presence reads the current Apple Music track from the Windows media session 
 ## Setup
 
 1. **Discord application is already configured.** `DISCORD_CLIENT_ID` in `core/src/discord/mod.rs` uses the app ID from `docs/todo/application-id.txt`. To use your own app, create one at https://discord.com/developers/applications, choose *New Application*, and replace that constant.
-2. Set the Discord application icon to the Apple Music logo. Discord uses that icon when artwork is not loaded.
+2. Set the Discord application icon to the Apple Music logo, and upload the same image under **Rich Presence → Assets** with the name `apple_music`. That asset is the fallback image when artwork is not loaded; re-uploading it under the same name updates the image without a rebuild (restart Discord to clear its cache).
 3. Download either the installer or portable version from [Releases](https://github.com/erezeth/KyoPresence/releases).
 
 The build is not code-signed. Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
