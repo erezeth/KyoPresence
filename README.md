@@ -77,7 +77,7 @@ The app is the Slint shell in `app/`, using the Rust engine in `core/`:
 cargo run --release --manifest-path app\Cargo.toml
 ```
 
-The app version lives in `package.json`; the native app reads it at build time, so bumping the version only touches one place.
+The app version lives in `package.json`; the native app reads it at build time. Bumping touches two files: `package.json` plus `app/Cargo.toml` (cargo-packager reads the crate version for the installer). Windows version info and the site footer derive from those automatically.
 
 Its log is `%APPDATA%\KyoPresence\kyo-presence.log` (rotated to `.old` at 1 MiB).
 

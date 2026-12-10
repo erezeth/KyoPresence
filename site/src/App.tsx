@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { version } from "../../package.json";
 import { ArchitectureSection } from "./components/ArchitectureSection";
 import {
   CloseIcon,
@@ -333,7 +334,7 @@ export default function App() {
                   <div className="col-span-2 sm:col-span-1">
                     <dt className="text-xs text-[var(--ink-muted)]">License &amp; Release</dt>
                     <dd className="mt-1 text-sm font-bold text-[var(--ink-primary)]">
-                      GPL-3.0 · v1.1.0 Beta
+                      GPL-3.0 · v{version} Beta
                     </dd>
                   </div>
                 </dl>

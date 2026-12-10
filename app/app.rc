@@ -1,8 +1,8 @@
 1 ICON "ui/icon.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION __QUAD__
+PRODUCTVERSION __QUAD__
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
@@ -10,10 +10,10 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "Erezeth"
    VALUE "FileDescription", "Apple Music playback as Discord Rich Presence"
-   VALUE "FileVersion", "1.1.0"
+   VALUE "FileVersion", "__VERSION__"
    VALUE "LegalCopyright", "Erezeth"
    VALUE "ProductName", "Kyo Presence"
-   VALUE "ProductVersion", "1.1.0"
+   VALUE "ProductVersion", "__VERSION__"
   END
  END
  BLOCK "VarFileInfo"
