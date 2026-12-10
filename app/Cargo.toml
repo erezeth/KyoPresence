@@ -1,6 +1,6 @@
 ﻿[package]
 name = "kyo-presence"
-version = "1.0.0"
+version = "1.1.0"
 description = "Apple Music playback as Discord Rich Presence"
 authors = ["Erezeth"]
 edition = "2021"
@@ -17,6 +17,13 @@ before-packaging-command = "cargo build --release"
 
 [package.metadata.packager.nsis]
 installer-icon = "ui/icon.ico"
+# Default NSIS template sets no CompanyName, so the installer shows no
+# publisher in Explorer. VIAddVersionKey here is the smallest fix; shortcut:
+# if a future cargo-packager template changes placement rules, move this to
+# a custom template (nsis.template).
+preinstall-section = """
+VIAddVersionKey "CompanyName" "Erezeth"
+"""
 
 [dependencies]
 auto-launch = "0.6"

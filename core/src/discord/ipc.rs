@@ -129,8 +129,12 @@ fn to_rpc(a: &Activity) -> RpcActivity<'_> {
     let mut rpc = RpcActivity::new()
         .activity_type(ActivityType::Listening)
         .details(a.details.as_str())
-        .state(a.state.as_str())
         .assets(assets);
+    // Local/untagged tracks have no artist or album; omit state instead of
+    // sending an empty string Discord may reject/drop.
+    if !a.state.is_empty() {
+        rpc = rpc.state(a.state.as_str());
+    }
     if let (Some(start), Some(end)) = (a.start_ms, a.end_ms) {
         rpc = rpc.timestamps(Timestamps::new().start(start as i64).end(end as i64));
     }
@@ -222,6 +226,21 @@ mod tests {
         assert_eq!(p["assets"]["large_url"], WEBSITE_URL);
         assert_eq!(p["assets"]["large_text"], "Album");
         assert!(p.get("buttons").is_none());
+    }
+
+    #[test]
+    fn empty_state_is_omitted_for_local_tracks() {
+        let a = Activity {
+            details: "local song".into(),
+            state: "".into(),
+            start_ms: None,
+            end_ms: None,
+            art_url: None,
+            large_text: None,
+        };
+        let p = activity_json(&a);
+        assert_eq!(p["details"], "local song");
+        assert!(p.get("state").is_none());
     }
 
     #[test]

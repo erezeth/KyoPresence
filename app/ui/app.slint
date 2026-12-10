@@ -5,17 +5,20 @@
     width: 100px;
     height: 44px;
     border-radius: 8px;
-    background: active ? #ffffff0d : transparent;
+    background: active || touch.has-hover ? #ffffff0d : transparent;
     Text {
         text: label;
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: active ? #f4f4f5 : #a1a1aa;
+        color: active || touch.has-hover ? #f4f4f5 : #a1a1aa;
         font-size: 14px;
     }
-    TouchArea { clicked => { root.clicked(); } }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
 }
 
 component StatusRow inherits HorizontalLayout {
@@ -68,7 +71,7 @@ component ToggleSwitch inherits Rectangle {
     width: 44px;
     height: 24px;
     border-radius: 12px;
-    background: checked ? #ff6178 : #ffffff26;
+    background: checked ? touch.has-hover ? #ff7488 : #ff6178 : touch.has-hover ? #ffffff33 : #ffffff26;
     Rectangle {
         x: checked ? 22px : 2px;
         y: 2px;
@@ -77,7 +80,10 @@ component ToggleSwitch inherits Rectangle {
         border-radius: 10px;
         background: white;
     }
-    TouchArea { clicked => { root.toggled(); } }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.toggled(); }
+    }
 }
 
 component SettingsSection inherits Rectangle {
@@ -103,7 +109,14 @@ component SettingsToggle inherits Rectangle {
     in property <bool> checked: false;
     in property <bool> last: false;
     callback toggled(bool);
-    TouchArea { width: 100%; height: 100%; clicked => { root.toggled(!root.checked); } }
+    border-radius: 8px;
+    background: touch.has-hover ? #ffffff0d : transparent;
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        width: 100%;
+        height: 100%;
+        clicked => { root.toggled(!root.checked); }
+    }
     VerticalLayout {
         padding-top: 12px;
         padding-bottom: 12px;
@@ -133,18 +146,21 @@ component DelayChip inherits Rectangle {
     height: 30px;
     border-radius: 8px;
     border-width: 1px;
-    border-color: selected ? #ff6178 : #ffffff14;
-    background: selected ? #ff61781f : transparent;
+    border-color: selected ? #ff6178 : touch.has-hover ? #ffffff26 : #ffffff14;
+    background: selected ? #ff61781f : touch.has-hover ? #ffffff0d : transparent;
     label-text := Text {
         text: label;
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: selected ? #fda4af : #a1a1aa;
+        color: selected ? #fda4af : touch.has-hover ? #f4f4f5 : #a1a1aa;
         font-size: 12px;
     }
-    TouchArea { clicked => { root.clicked(); } }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
 }
 
 export component Tray inherits SystemTrayIcon {
@@ -165,6 +181,7 @@ export component Tray inherits SystemTrayIcon {
 
 export component AppWindow inherits Window {
     title: "Kyo Presence";
+    icon: @image-url("icon.png");
     width: 780px;
     height: 660px;
     background: #090b0f;
@@ -541,8 +558,11 @@ export component AppWindow inherits Window {
                         Rectangle {
                             width: link-text.preferred-width;
                             height: link-text.preferred-height;
-                            link-text := Text { text: root.latest-version; color: #fda4af; font-size: 12px; }
-                            TouchArea { clicked => { root.open-url(root.update-url); } }
+                            link-text := Text { text: root.latest-version; color: link-touch.has-hover ? #fecdd3 : #fda4af; font-size: 12px; }
+                            link-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.open-url(root.update-url); }
+                            }
                         }
                     }
                     HorizontalLayout {

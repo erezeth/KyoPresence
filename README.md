@@ -39,6 +39,7 @@ Kyo Presence reads the current Apple Music track from the Windows media session 
 - Event-driven Windows SMTC detection. No polling.
 - Discord IPC with automatic reconnect and backoff.
 - Album artwork on the dashboard and in Discord when the iTunes catalog has a match. Only the public artwork URL is sent to Discord.
+- Local library files in Apple Music show on Discord too, including title-only tracks with no artist/album metadata (no empty status line is sent).
 - Progress bar driven by start/end timestamps, not per-second IPC. The dashboard follows seeks and loop resets, and keeps the last total duration when Apple Music drops the timeline at the end of a track.
 - The Discord body shows the track title, artist, then album. The large album image links to the [project site](https://erezeth.github.io/KyoPresence/); its text line carries the album.
 - Safe config writes with corrupt-file quarantine.

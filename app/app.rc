@@ -1,1 +1,23 @@
 1 ICON "ui/icon.ico"
+
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "Erezeth"
+   VALUE "FileDescription", "Apple Music playback as Discord Rich Presence"
+   VALUE "FileVersion", "1.1.0"
+   VALUE "LegalCopyright", "Erezeth"
+   VALUE "ProductName", "Kyo Presence"
+   VALUE "ProductVersion", "1.1.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
