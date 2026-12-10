@@ -552,16 +552,29 @@ export component AppWindow inherits Window {
                         Text { text: "Version"; color: #a1a1aa; font-size: 12px; }
                         Text { text: root.version; color: #d4d4d8; font-size: 12px; }
                     }
-                    if root.has-update : HorizontalLayout {
-                        alignment: space-between;
-                        Text { text: "Update available"; color: #fda4af; font-size: 12px; }
+                    if root.has-update : VerticalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
                         Rectangle {
-                            width: link-text.preferred-width;
-                            height: link-text.preferred-height;
-                            link-text := Text { text: root.latest-version; color: link-touch.has-hover ? #fecdd3 : #fda4af; font-size: 12px; }
-                            link-touch := TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => { root.open-url(root.update-url); }
+                            border-radius: 12px;
+                            border-width: 1px;
+                            border-color: #ff6178;
+                            background: #ff61781f;
+                            HorizontalLayout {
+                                padding: 16px;
+                                spacing: 16px;
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 4px;
+                                    horizontal-stretch: 1;
+                                    Text { text: "New version available"; color: #f4f4f5; font-size: 14px; font-weight: 600; }
+                                    Text { text: "v" + root.latest-version + " is ready to install."; color: #a1a1aa; font-size: 12px; }
+                                }
+                                ActionButton {
+                                    label: "Update now";
+                                    primary: true;
+                                    clicked => { root.open-url(root.update-url); }
+                                }
                             }
                         }
                     }

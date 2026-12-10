@@ -1,7 +1,7 @@
 ﻿[package]
 name = "kyo-presence"
-version = "1.1.0"
-description = "Apple Music playback as Discord Rich Presence"
+version = "1.1.1"
+description = "Apple Music Rich Presence"
 authors = ["Erezeth"]
 edition = "2021"
 publish = false

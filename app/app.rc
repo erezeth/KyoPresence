@@ -9,7 +9,7 @@ BEGIN
   BLOCK "040904B0"
   BEGIN
    VALUE "CompanyName", "Erezeth"
-   VALUE "FileDescription", "Apple Music playback as Discord Rich Presence"
+   VALUE "FileDescription", "Apple Music Rich Presence"
    VALUE "FileVersion", "__VERSION__"
    VALUE "LegalCopyright", "Erezeth"
    VALUE "ProductName", "Kyo Presence"
