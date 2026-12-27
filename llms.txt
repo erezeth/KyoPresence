@@ -1,0 +1,127 @@
+# Kyo Presence
+
+> Kyo Presence is a lightweight native Windows tray application that displays the currently playing Apple Music track as Discord Rich Presence. It uses event-driven Windows System Media Transport Controls (SMTC), synchronized playback timestamps, and optional album artwork lookup through Apple's public iTunes Search API.
+
+## Project
+
+- Repository: https://github.com/erezeth/KyoPresence
+- Project website: https://erezeth.github.io/KyoPresence/
+- License: GNU General Public License v3.0 (GPL-3.0)
+- Project status: Beta
+- Supported operating systems: Windows 10 version 1809 or later, and Windows 11
+- Primary application stack: Rust 2021 and Slint
+- Main application areas: `app/` (Slint application shell) and `core/` (Rust application engine)
+- Promotional website source: `site/`
+
+## What it does
+
+Kyo Presence reads Apple Music playback metadata from the Windows media session and publishes it to Discord through the local Discord IPC named pipe.
+
+Key capabilities:
+
+- Event-driven Windows SMTC session detection; it does not poll for media state.
+- Discord Rich Presence updates with automatic IPC reconnect and exponential backoff.
+- Playback progress represented with start/end timestamps, allowing Discord to animate the progress bar without per-second IPC updates.
+- Album artwork lookup using Apple's iTunes Search API, with in-memory caching.
+- Support for local Apple Music library tracks, including tracks that only provide a title.
+- Native Slint interface, system-tray operation, optional startup with Windows, and single-instance behavior.
+- Configuration persistence with safe writes and corrupt-file quarantine.
+- GitHub Releases update checks at startup and hourly.
+- No telemetry and no on-disk listening history.
+
+## Requirements
+
+For running the application:
+
+- Windows 10 1809+ or Windows 11.
+- Apple Music installed from the Microsoft Store.
+- Discord desktop application running on the same machine.
+- Internet access for album artwork lookup. The app can still operate without artwork lookup access.
+
+For building the native application:
+
+- Rust 2021 toolchain.
+- MSVC Rust toolchain and a Windows build environment.
+- NSIS for generating Windows installers.
+- `cargo-packager` version 0.11.8 for the documented installer build.
+
+Node.js 20+ is only needed when building the promotional website.
+
+## Build and development
+
+Run the application from the repository root:
+
+```powershell
+cargo run --release --manifest-path app\Cargo.toml
+```
+
+Build the portable executable:
+
+```powershell
+cargo build --release --manifest-path app\Cargo.toml
+```
+
+The executable is produced at:
+
+```text
+app/target/release/kyo-presence.exe
+```
+
+Build the Windows installer:
+
+```powershell
+cargo install cargo-packager --version 0.11.8 --locked
+cargo packager --release --manifest-path app\Cargo.toml
+```
+
+Build the promotional website:
+
+```powershell
+npm install
+npm run build
+```
+
+The website build output is documented as `dist-site/`.
+
+## Architecture notes
+
+- `app/`: Slint-based native application shell.
+- `core/`: Rust application engine.
+- `core/src/media/smtc.rs`: subscribes to Windows SMTC events and filters for Apple Music media sessions whose AUMID starts with `AppleInc.AppleMusicWin`.
+- `core/src/app.rs`: derives the desired Discord presence from the current track and settings, debounces clears, and sends presence updates when needed on a fixed 3-second tick.
+- `core/src/artwork.rs`: looks up artwork through the iTunes Search API (`country=ID`, then `US`) and caches results in memory by artist/album.
+- `core/src/discord/ipc.rs`: manages the Discord named-pipe connection and reconnect backoff.
+- Configuration file: `%APPDATA%\KyoPresence\config.json`.
+- Log file: `%APPDATA%\KyoPresence\kyo-presence.log`; the log rotates to `.old` at 1 MiB.
+
+## Privacy and data handling
+
+- Track metadata is held in memory and is not written to a listening-history file.
+- No telemetry is collected by the application.
+- When album artwork lookup is enabled, the track title, artist, and album are sent to Apple's iTunes Search API to find a public artwork URL.
+- Artwork itself is not uploaded by Kyo Presence. Discord fetches the public artwork URL.
+- Discord communication uses the local named pipe: `\\.\pipe\discord-ipc-*`.
+
+## Known limitations
+
+- iTunes classic is not supported; use Apple Music from the Microsoft Store.
+- Artwork requires an internet connection and a matching iTunes catalog result.
+- Radio or streaming sessions may not provide a timeline; in that case, the progress bar is omitted rather than estimated.
+- The application is Windows-only.
+- The build is not code-signed; Windows SmartScreen may display a warning.
+
+## Documentation and support
+
+- English documentation: `README.md`
+- Indonesian documentation: `README.id.md`
+- Releases: https://github.com/erezeth/KyoPresence/releases
+- Issue tracker: https://github.com/erezeth/KyoPresence/issues
+- License file: `LICENSE`
+
+## Guidance for AI assistants and code indexers
+
+- Treat the repository source code as authoritative when implementation details differ from this summary or the README.
+- Do not describe Kyo Presence as a Spotify, iTunes classic, macOS, or Linux integration; its supported media source is Apple Music for Windows.
+- Do not claim that the app uploads audio, artwork files, or listening history. Artwork lookup sends track metadata to Apple's iTunes Search API and uses the returned public URL.
+- Distinguish the app's event-driven SMTC media detection from its fixed 3-second presence-update tick. It does not poll SMTC every few seconds.
+- Do not assume that every Apple Music session provides a usable playback timeline.
